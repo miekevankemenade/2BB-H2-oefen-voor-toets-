@@ -55,6 +55,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0
 .tempo{border:0;background:var(--paars-licht);color:var(--paars);border-radius:18px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
 .leest{background:var(--cyaan-licht);border-radius:6px;box-shadow:0 0 0 4px var(--cyaan-licht)}
 .label-domein{display:inline-block;font-size:12px;font-weight:600;color:var(--paars);background:var(--paars-licht);border-radius:12px;padding:3px 10px;margin-bottom:10px}
+.label-domein.eindterm{background:var(--cyaan-licht, #DDFBFF);color:var(--paars);font-weight:700}
 .opdr-nr{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
 .opdr-nr b{font-size:34px;font-weight:800;color:var(--roze);line-height:1}
 .opdr-nr span{font-size:13pt;font-weight:700;color:var(--paars)}
@@ -764,6 +765,23 @@ function puntenVan(s){ if (!s.opgelost) return 0; if ('toetsGoed' in s) return s
    WEERGAVE
    ========================================================= */
 const app = $('#app');
+/* ---------- eindtermen (syllabus centraal examen 2027, ook concept 2028) en conceptkerndoelen ----------
+   Per opdracht de meest precieze eindterm. De vragen in de oefentoets (id met T ervoor) krijgen de eindterm van de opdracht. */
+const E_AFL = 'WI/K/4.3 · waarden aflezen uit een grafiek · kerndoel 12', E_STEIL = 'WI/K/4.3 · steilheid: waar stijgt of daalt de grafiek het snelst · kerndoel 12',
+  E_VGL = 'WI/K/4.3 · grafieken vergelijken en snijpunt · kerndoel 12', E_ASSEN = 'WI/K/3.1 · een assenstelsel met een handige stapgrootte · kerndoel 14',
+  E_TEKEN = 'WI/K/4.3 · een grafiek tekenen bij een tabel · kerndoel 12', E_REKEN = 'WI/K/4.5 · rekenen met woordformules · kerndoel 12',
+  E_TABF = 'WI/K/4.2 · een tabel maken bij een woordformule · kerndoel 12', E_TAB = 'WI/K/4.2 · tabellen aflezen · kerndoel 12',
+  E_CONTR = 'WI/K/4.5 · controleren met een woordformule · kerndoel 12', E_KOP = 'WI/K/4.6 · formule, tabel en grafiek koppelen · kerndoel 12',
+  E_MODEL = 'WI/K/3.4 · een aanpak kiezen: tabel of grafiek gebruiken · kerndoel 14', E_COORD = 'WI/K/6.1 (KB) · coördinaten in een assenstelsel (ook negatief) · kerndoel 13',
+  E_NEG = 'WI/K/5.4 (KB) · negatieve getallen: terug in de tijd · kerndoel 10', E_KTEKEN = 'WI/K/4.3 (KB) · een grafiek tekenen bij een tabel · kerndoel 12',
+  E_KAFL = 'WI/K/4.3 (KB) · tijden aflezen uit een grafiek · kerndoel 12';
+const EINDTERM = {};
+[[E_AFL, '1a 1b 1e 1f 2c 4a 4b 6c 7a 7c'], [E_STEIL, '1c 1d 2d 4d 4e 6e'], [E_VGL, '3g 4c 4f 8c 8d'], [E_ASSEN, '2a 3c 6a'], [E_TEKEN, '2b 3d 3f 6b 8b1 8b2'],
+ [E_REKEN, '3a'], [E_TABF, '3b 3e 8a1 8a2'], [E_TAB, '6d'], [E_CONTR, '7b 7d'], [E_KOP, '5'], [E_MODEL, '8e'],
+ [E_COORD, 'K9a K9b K10b K10d'], [E_NEG, 'K11a'], [E_KTEKEN, 'K11b'], [E_KAFL, 'K11c K11d']]
+ .forEach(([e, ids]) => ids.split(' ').forEach(id => { EINDTERM[id] = e; }));
+function eindVan(it){ if (it.eind) return it.eind; return EINDTERM[String(it.id)] || EINDTERM[String(it.id).replace(/^T/, '')] || ''; }
+
 function render(){
   stopLezen();
   if (!S.gestart) return startScherm();
@@ -826,7 +844,7 @@ function toonVraag(it){
   $('#main').innerHTML = `
    <section class="links" id="links"></section>
    <section class="rechts">
-     <span class="label-domein">${esc(it.dom)}</span>
+     <span class="label-domein">${esc(it.dom)}</span>${eindVan(it) ? ` <span class="label-domein eindterm" title="Eindterm uit de syllabus centraal examen">${esc(eindVan(it))}</span>` : ''}
      <div class="opdr-nr"><b>${esc(it.nr)}</b><span>${esc(it.deel)}</span></div>
      ${leesKnoppen()}
      <div class="blok">${zinnen(ctx.intro)}</div>
